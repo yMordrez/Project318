@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏋️‍♂️ Fitness Training Planner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 25%, #0f3460 50%, #16213e 75%, #1a1a2e 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 87, 87, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(72, 159, 181, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            padding: 40px 0;
+            position: relative;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #ff5757, #4fa3c1, #ff5757);
+            border-radius: 2px;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ff5757 0%, #4fa3c1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .tab-button {
+            padding: 14px 35px;
+            font-size: 1rem;
+            border: 2px solid transparent;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            cursor: pointer;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .tab-button:hover::before {
+            left: 100%;
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #ff5757 0%, #4fa3c1 100%);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            box-shadow: 0 5px 20px rgba(255, 87, 87, 0.4);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 35px;
+            margin-bottom: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 30px rgba(255, 87, 87, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ff5757, #4fa3c1, #ff5757);
+            background-size: 200% 100%;
+            animation: shimmer 2s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 70px rgba(0,0,0,0.4), 0 0 40px rgba(255, 87, 87, 0.2);
+        }
+
+        .card h2 {
+            background: linear-gradient(135deg, #ff5757 0%, #4fa3c1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 25px;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .user-select {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 1.05rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+            background: white;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+        }
+
+        .user-select:focus {
+            outline: none;
+            border-color: #ff5757;
+            box-shadow: 0 0 0 3px rgba(255, 87, 87, 0.1);
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            height: 24px;
+            margin: 15px 0;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #ff5757 0%, #ff7474 50%, #4fa3c1 100%);
+            background-size: 200% 100%;
+            animation: progressShine 2s ease infinite;
+            height: 100%;
+            transition: width 1s ease;
+            border-radius: 15px;
+            position: relative;
+            box-shadow: 0 0 15px rgba(255, 87, 87, 0.5);
+        }
+
+        @keyframes progressShine {
+            0% { background-position: 0% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #ff5757 0%, #c44569 50%, #4fa3c1 100%);
+            background-size: 200% 200%;
+            animation: gradientMove 3s ease infinite;
+            color: white;
+            padding: 25px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(255, 87, 87, 0.3);
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes gradientMove {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+
+        .stat-box:hover {
+            transform: scale(1.05);
+        }
+
+        .stat-box .number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .exercise-card {
+            background: linear-gradient(135deg, #ff5757 0%, #c44569 40%, #4fa3c1 100%);
+            background-size: 200% 200%;
+            animation: cardPulse 4s ease infinite;
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin: 25px 0;
+            box-shadow: 0 15px 40px rgba(255, 87, 87, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes cardPulse {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .exercise-card::before {
+            content: '💪';
+            position: absolute;
+            font-size: 100px;
+            opacity: 0.1;
+            right: -20px;
+            bottom: -20px;
+            transform: rotate(15deg);
+        }
+
+        .exercise-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .exercise-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+
+        .detail-item {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .detail-item label {
+            display: block;
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .detail-item .value {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        button {
+            background: linear-gradient(135deg, #ff5757 0%, #4fa3c1 100%);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            padding: 18px 35px;
+            font-size: 1.1rem;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            margin: 8px 0;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 8px 25px rgba(255, 87, 87, 0.3);
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(255, 87, 87, 0.5);
+            border-color: rgba(255,255,255,0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        button span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .exercise-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .exercise-item {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 100%);
+            padding: 25px;
+            border-radius: 18px;
+            border-left: 5px solid #ff5757;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .exercise-item:hover {
+            transform: translateX(5px) translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 87, 87, 0.2);
+            border-left-color: #4fa3c1;
+        }
+
+        .exercise-item h3 {
+            background: linear-gradient(135deg, #ff5757 0%, #4fa3c1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin: 5px 5px 5px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-beginner { 
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        .badge-intermediate { 
+            background: linear-gradient(135deg, #fbc531 0%, #f5a623 100%);
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        .badge-advanced { 
+            background: linear-gradient(135deg, #ff5757 0%, #c44569 100%);
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #ff5757;
+            box-shadow: 0 0 0 3px rgba(255, 87, 87, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏋️‍♂️ Fitness Training Planner</h1>
+            <p>Your Daily Workout Companion</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('dashboard')">Dashboard</button>
+            <button class="tab-button" onclick="showTab('exercises')">Exercise Library</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="card">
+                <h2>👤 User Progress</h2>
+                <select id="username" class="user-select">
+                    <option value="Alex">Alex</option>
+                    <option value="Sarah">Sarah</option>
+                    <option value="Mike">Mike</option>
+                </select>
+                
+                <div id="userStats" class="stats">
+                    <!-- Will be filled by JavaScript -->
+                </div>
+
+                <h3>Progress to Next Level</h3>
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>💪 Today's Exercise</h2>
+                <div id="exerciseCard"></div>
+                <button onclick="getTodayExercise()"><span>💪 GET TODAY'S EXERCISE</span></button>
+                <button onclick="completeExercise()"><span>✅ MARK AS COMPLETE</span></button>
+                <div id="message"></div>
+            </div>
+        </div>
+
+        <!-- Exercise Library Tab -->
+        <div id="exercises" class="tab-content">
+            <div class="card">
+                <h2>📚 Exercise Library</h2>
+                <div id="exerciseList" class="exercise-list"></div>
+            </div>
+
+            <div class="card">
+                <h2>➕ Add New Exercise</h2>
+                <div class="input-group">
+                    <label>Exercise Name</label>
+                    <input type="text" id="newExerciseName" placeholder="e.g., Push-ups">
+                </div>
+                <div class="input-group">
+                    <label>Muscle Group</label>
+                    <input type="text" id="newMuscleGroup" placeholder="e.g., Chest">
+                </div>
+                <div class="input-group">
+                    <label>Reps</label>
+                    <input type="number" id="newReps" placeholder="e.g., 15">
+                </div>
+                <div class="input-group">
+                    <label>Level</label>
+                    <select id="newLevel">
+                        <option value="Beginner">Beginner</option>
+                        <option value="Intermediate">Intermediate</option>
+                        <option value="Advanced">Advanced</option>
+                    </select>
+                </div>
+                <button onclick="addExercise()"><span>➕ ADD EXERCISE</span></button>
+                <div id="addMessage"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8080';
+        let currentExercise = null;
+        let currentUser = null;
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'exercises') {
+                loadExercises();
+            } else if (tabName === 'dashboard') {
+                loadUserStatus();
+            }
+        }
+
+        async function loadUserStatus() {
+            try {
+                const response = await fetch(`${API_URL}/user/status`);
+                const users = await response.json();
+                const username = document.getElementById('username').value;
+                currentUser = users.find(u => u.username === username) || 
+                    { username, currentLevel: 'Beginner', completedExercises: 0 };
+
+                displayUserStats();
+            } catch (error) {
+                console.error('Error loading user status:', error);
+            }
+        }
+
+        function displayUserStats() {
+            if (!currentUser) return;
+            
+            const statsHtml = `
+                <div class="stat-box">
+                    <div class="number">${currentUser.currentLevel}</div>
+                    <div>Level</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">${currentUser.completedExercises}</div>
+                    <div>Completed</div>
+                </div>
+            `;
+            
+            document.getElementById('userStats').innerHTML = statsHtml;
+            
+            const percentage = (currentUser.completedExercises / 5) * 100;
+            document.getElementById('progressFill').style.width = `${percentage}%`;
+        }
+
+        async function getTodayExercise() {
+            try {
+                const response = await fetch(`${API_URL}/exercises/today`);
+                currentExercise = await response.json();
+                
+                displayExercise(currentExercise);
+                document.getElementById('message').innerHTML = '';
+            } catch (error) {
+                document.getElementById('message').innerHTML = 
+                    '<div class="message error">Error loading exercise</div>';
+            }
+        }
+
+        function displayExercise(exercise) {
+            if (!exercise) return;
+            
+            const html = `
+                <div class="exercise-card">
+                    <div class="exercise-name">${exercise.name}</div>
+                    <div class="exercise-details">
+                        <div class="detail-item">
+                            <label>Target</label>
+                            <div class="value">${exercise.muscleGroup}</div>
+                        </div>
+                        <div class="detail-item">
+                            <label>Reps</label>
+                            <div class="value">${exercise.reps}</div>
+                        </div>
+                        <div class="detail-item">
+                            <label>Level</label>
+                            <div class="value">${exercise.level}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('exerciseCard').innerHTML = html;
+        }
+
+        async function completeExercise() {
+            if (!currentExercise) {
+                document.getElementById('message').innerHTML = 
+                    '<div class="message error">Please get an exercise first!</div>';
+                return;
+            }
+
+            try {
+                const username = document.getElementById('username').value;
+                const response = await fetch(`${API_URL}/user/complete?username=${username}`, {
+                    method: 'POST'
+                });
+                
+                const user = await response.json();
+                currentUser = user;
+                
+                displayUserStats();
+                document.getElementById('message').innerHTML = 
+                    `<div class="message success">🎉 Great! Level: ${user.currentLevel}, Completed: ${user.completedExercises}/5</div>`;
+                    
+            } catch (error) {
+                document.getElementById('message').innerHTML = 
+                    '<div class="message error">Error completing exercise</div>';
+            }
+        }
+
+        async function loadExercises() {
+            try {
+                const response = await fetch(`${API_URL}/exercises`);
+                const exercises = await response.json();
+                
+                let html = '';
+                exercises.forEach(ex => {
+                    const levelClass = ex.level.toLowerCase();
+                    html += `
+                        <div class="exercise-item">
+                            <h3>${ex.name}</h3>
+                            <span class="badge badge-${levelClass}">${ex.level}</span>
+                            <p><strong>Target:</strong> ${ex.muscleGroup}</p>
+                            <p><strong>Reps:</strong> ${ex.reps}</p>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('exerciseList').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading exercises:', error);
+            }
+        }
+
+        async function addExercise() {
+            const name = document.getElementById('newExerciseName').value;
+            const muscleGroup = document.getElementById('newMuscleGroup').value;
+            const reps = document.getElementById('newReps').value;
+            const level = document.getElementById('newLevel').value;
+
+            if (!name || !muscleGroup || !reps) {
+                document.getElementById('addMessage').innerHTML = 
+                    '<div class="message error">Please fill all fields</div>';
+                return;
+            }
+
+            try {
+                const url = `${API_URL}/exercises/add?name=${encodeURIComponent(name)}&muscleGroup=${encodeURIComponent(muscleGroup)}&reps=${reps}&level=${level}`;
+                await fetch(url, { method: 'POST' });
+                
+                document.getElementById('addMessage').innerHTML = 
+                    '<div class="message success">Exercise added successfully!</div>';
+                
+                document.getElementById('newExerciseName').value = '';
+                document.getElementById('newMuscleGroup').value = '';
+                document.getElementById('newReps').value = '';
+                
+                loadExercises();
+            } catch (error) {
+                document.getElementById('addMessage').innerHTML = 
+                    '<div class="message error">Error adding exercise</div>';
+            }
+        }
+
+        // Event listeners
+        document.getElementById('username').addEventListener('change', loadUserStatus);
+        
+        // Initial load
+        loadUserStatus();
+        loadExercises();
+    </script>
+</body>
+</html>
+
